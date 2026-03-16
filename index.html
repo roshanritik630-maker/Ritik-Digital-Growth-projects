@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grocery Items List - Modern 3D Grocery Shopping App</title>
+    <meta name="description" content="Discover the ultimate Grocery Items List app: a modern, animated, 3D grocery shopping tool with currency support, local storage, and sharing features. Easily manage your shopping list with professional design and seamless functionality.">
+    <meta name="keywords" content="grocery list, shopping list app, grocery items, modern grocery app, 3D animated grocery list, currency converter grocery, local storage grocery app, share grocery list, best grocery shopping tool">
+    <style>
+        :root {
+            --bg-color: #1a1a2e; /* Deep Space Blue */
+            --surface-color: #16213e; /* Darker Space Blue for elements */
+            --primary-accent-color: #0F3460; /* Even Darker Blue for depth */
+            --secondary-accent-color: #e94560; /* Contrasting Red/Pink for actions */
+            --text-color-primary: #e0e0e0; /* Off-white for primary text */
+            --text-color-secondary: #a7a7a7; /* Lighter gray for secondary text/placeholders */
+            --border-color: rgba(224, 224, 224, 0.2);
+            --success-color: #50C878; /* Emerald Green */
+            --shadow-color: rgba(233, 69, 96, 0.3); /* Shadow from secondary accent */
+
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --border-radius: 8px;
+            --transition-speed: 0.3s;
+            --transition-animation: ease-in-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color-primary);
+            line-height: 1.6;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            perspective: 1000px; /* Add 3D perspective */
+        }
+
+        .container {
+            background-color: var(--surface-color);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--border-color);
+            width: 100%;
+            max-width: 600px; /* Max width for the grocery list app */
+            animation: fadeInScaleUp 0.5s var(--transition-animation) forwards;
+            transform-style: preserve-3d; /* Enable 3D transforms */
+            transform: rotateX(2deg) rotateY(-1deg); /* Subtle 3D tilt */
+        }
+
+        @keyframes fadeInScaleUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.98) rotateX(5deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotateX(2deg) rotateY(-1deg);
+            }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            transform: translateZ(20px); /* 3D depth */
+        }
+
+        header h1 {
+            color: var(--secondary-accent-color);
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transform: translateZ(10px); /* Slight depth */
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end; /* Align labels and inputs nicely */
+        }
+
+        .input-row > div {
+            display: flex;
+            flex-direction: column;
+        }
+        .input-row > div:first-child { /* Item name input */
+            flex-grow: 1;
+        }
+        .input-row input[type="number"] { /* Price input */
+            width: 100px; 
+        }
+
+
+        .input-section label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: var(--text-color-secondary);
+        }
+
+        .input-section input[type="text"],
+        .input-section input[type="number"],
+        .input-section select {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: var(--primary-accent-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            color: var(--text-color-primary);
+            font-size: 1rem;
+            transition: border-color var(--transition-speed) var(--transition-animation), 
+                        box-shadow var(--transition-speed) var(--transition-animation),
+                        transform var(--transition-speed) var(--transition-animation);
+            transform: translateZ(5px);
+        }
+
+        .input-section input:focus,
+        .input-section select:focus {
+            outline: none;
+            border-color: var(--secondary-accent-color);
+            box-shadow: 0 0 0 3px var(--shadow-color), 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateZ(10px) scale(1.02);
+        }
+
+        .input-section input::placeholder {
+            color: var(--text-color-secondary);
+            opacity: 0.7;
+        }
+
+        .input-section button,
+        .share-button {
+            background-color: var(--secondary-accent-color);
+            color: var(--text-color-primary);
+            border: none;
+            padding: 12px 18px;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color var(--transition-speed) var(--transition-animation), transform 0.1s ease-out, box-shadow var(--transition-speed) var(--transition-animation);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transform: translateZ(5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .input-section button:hover,
+        .share-button:hover {
+            filter: brightness(1.15);
+            transform: translateZ(10px) scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+        }
+        .input-section button:active,
+        .share-button:active {
+            transform: translateZ(0px) scale(0.98);
+        }
+
+        #grocery-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 20px;
+            transform: translateZ(5px);
+        }
+
+        #grocery-list li {
+            background-color: var(--primary-accent-color);
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--border-color);
+            transition: background-color var(--transition-speed) var(--transition-animation), 
+                        opacity var(--transition-speed) var(--transition-animation),
+                        transform var(--transition-speed) var(--transition-animation),
+                        box-shadow var(--transition-speed) var(--transition-animation);
+            animation: listItemFadeIn 0.4s var(--transition-animation) forwards;
+            opacity: 0; /* Start hidden for animation */
+            transform: translateZ(5px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        #grocery-list li:hover {
+            transform: translateZ(15px) scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        #grocery-list li.new-item-animation {
+            /* This class will be added and removed for entry animation */
+            transform: scale(1.05) translateZ(20px); /* Example subtle pop */
+        }
+
+
+        @keyframes listItemFadeIn {
+            from { opacity: 0; transform: translateY(10px) translateZ(0px); }
+            to { opacity: 1; transform: translateY(0) translateZ(5px); }
+        }
+        
+        #grocery-list li.removing {
+            animation: listItemFadeOut 0.3s var(--transition-animation) forwards;
+        }
+        @keyframes listItemFadeOut {
+            from { opacity: 1; transform: translateX(0) translateZ(5px); }
+            to { opacity: 0; transform: translateX(-20px) translateZ(0px); }
+        }
+
+
+        #grocery-list li input[type="checkbox"] {
+            margin-right: 12px;
+            transform: scale(1.3);
+            accent-color: var(--secondary-accent-color); /* Modern checkbox color */
+            cursor: pointer;
+        }
+
+        #grocery-list li .item-details {
+            flex-grow: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px; /* Space between name and price */
+        }
+        
+        #grocery-list li .item-name {
+            font-size: 1.05rem;
+        }
+        #grocery-list li .item-price {
+            font-size: 0.95rem;
+            color: var(--text-color-secondary);
+            min-width: 70px; /* Ensure space for price */
+            text-align: right;
+        }
+
+
+        #grocery-list li.checked .item-name,
+        #grocery-list li.checked .item-price {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        #grocery-list li button.remove-item {
+            background: none;
+            border: none;
+            color: var(--text-color-secondary);
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 5px;
+            line-height: 1;
+            margin-left: 10px;
+            transition: color var(--transition-speed) var(--transition-animation), transform 0.1s ease-out;
+            transform: translateZ(5px);
+        }
+
+        #grocery-list li button.remove-item:hover {
+            color: var(--secondary-accent-color);
+            transform: translateZ(10px) scale(1.1);
+        }
+
+        .total-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            text-align: right;
+            font-size: 1.3rem;
+            font-weight: 500;
+            transform: translateZ(10px);
+        }
+
+        .total-section strong {
+            color: var(--success-color); /* Green for total */
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .share-button-container {
+            text-align: center;
+            margin-top: 25px;
+            transform: translateZ(10px);
+        }
+
+        /* Alert Popup */
+        .alert-popup {
+            position: fixed;
+            bottom: -100px; /* Start off-screen */
+            left: 50%;
+            transform: translateX(-50%) translateZ(50px);
+            background-color: var(--primary-accent-color);
+            color: var(--text-color-primary);
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2), 0 0 0 1px var(--border-color);
+            z-index: 1001;
+            transition: bottom 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55), transform 0.4s ease; /* Bouncy entrance */
+            min-width: 250px;
+            text-align: center;
+            transform-style: preserve-3d;
+        }
+        .alert-popup.show {
+            bottom: 30px;
+            transform: translateX(-50%) translateZ(50px) rotateX(-5deg);
+        }
+        .alert-popup.success { background-color: var(--success-color); color: #fff; }
+        .alert-popup.error { background-color: var(--secondary-accent-color); color: #fff; }
+        .alert-popup.info { background-color: var(--primary-accent-color); } /* Default info */
+
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .container { padding: 20px; transform: rotateX(0deg) rotateY(0deg); }
+            header h1 { font-size: 1.8rem; }
+            .input-row { flex-direction: column; align-items: stretch; }
+            .input-row input[type="number"] { width: 100%; } /* Price full width on mobile */
+            .input-section button { width: 100%; }
+            #grocery-list li { padding: 10px; }
+            #grocery-list li .item-name { font-size: 1rem; }
+            .total-section { font-size: 1.1rem; }
+        }
+
+        .description-section {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            padding: 20px;
+            background-color: var(--surface-color);
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            transform: translateZ(5px);
+            animation: fadeInScaleUp 0.5s var(--transition-animation) forwards;
+        }
+
+        .description-section h2 {
+            color: var(--secondary-accent-color);
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .description-section h3 {
+            color: var(--text-color-primary);
+            font-size: 1.5rem;
+            margin-top: 25px;
+            margin-bottom: 10px;
+        }
+
+        .description-section p {
+            color: var(--text-color-secondary);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .description-section ul, .description-section ol {
+            color: var(--text-color-primary);
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .description-section li {
+            margin-bottom: 8px;
+        }
+
+        .description-section strong {
+            color: var(--success-color);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Grocery Items List</h1>
+        </header>
+
+        <section class="input-section">
+            <div class="input-row">
+                <div>
+                    <label for="item-name">Item Name</label>
+                    <input type="text" id="item-name" placeholder="e.g., Apples">
+                </div>
+                <div>
+                    <label for="item-price">Price</label>
+                    <input type="number" id="item-price" placeholder="e.g., 2.50" min="0" step="0.01">
+                </div>
+            </div>
+             <div class="input-row">
+                <div style="flex-grow:1;">
+                    <label for="currency-select">Currency</label>
+                    <select id="currency-select">
+                        <option value="USD" data-symbol="$">USD ($)</option>
+                        <option value="INR" data-symbol="₹">INR (₹)</option>
+                        <option value="AED" data-symbol="د.إ">AED (د.إ)</option>
+                        <option value="EUR" data-symbol="€">EUR (€)</option>
+                        <option value="GBP" data-symbol="£">GBP (£)</option>
+                    </select>
+                </div>
+            </div>
+            <button id="add-item-btn">Add Item</button>
+        </section>
+
+        <ul id="grocery-list">
+            <!-- Grocery items will be listed here -->
+        </ul>
+
+        <section class="total-section">
+            Total (Unchecked): <strong id="total-cost">$0.00</strong>
+        </section>
+        
+        <div class="share-button-container">
+            <button id="share-list-btn" class="share-button">Share List</button>
+        </div>
+    </div>
+
+    <div id="alert-popup" class="alert-popup">
+        <p id="alert-message"></p>
+    </div>
+
+    <section class="description-section">
+        <h2>Welcome to the Ultimate Grocery Items List App</h2>
+        <p>This modern, professional grocery shopping app helps you organize your shopping list effortlessly. With stunning 3D animations, multi-currency support, and local storage, it's designed for the best user experience.</p>
+        
+        <h3>Why Choose Our Grocery List App?</h3>
+        <ul>
+            <li><strong>Modern 3D Design:</strong> Enjoy a sleek, animated interface with 3D effects that make managing your list visually appealing and engaging.</li>
+            <li><strong>Multi-Currency Support:</strong> Add prices in USD, INR, AED, EUR, or GBP. Switch currencies on the fly without losing data.</li>
+            <li><strong>Local Storage:</strong> Your list is saved automatically in your browser, so you never lose your items.</li>
+            <li><strong>Easy Sharing:</strong> Share your grocery list via native sharing or clipboard copy, perfect for family or friends.</li>
+            <li><strong>Responsive & Fast:</strong> Works seamlessly on desktop and mobile, with smooth animations and no lag.</li>
+            <li><strong>Free & Secure:</strong> No sign-up required, all data stays on your device for privacy.</li>
+        </ul>
+        
+        <h3>How to Use the App</h3>
+        <ol>
+            <li><strong>Add Items:</strong> Enter the item name and optional price. Select your currency if needed.</li>
+            <li><strong>Manage List:</strong> Check off items as you shop. Remove items with the × button.</li>
+            <li><strong>Track Total:</strong> See the total cost of unchecked items at the bottom.</li>
+            <li><strong>Share List:</strong> Click "Share List" to send it via app or copy to clipboard.</li>
+            <li><strong>Persistent Data:</strong> Your list and currency preference are saved automatically.</li>
+        </ol>
+        
+        <p>Start building your perfect grocery list today and experience the best in modern web app design!</p>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const itemNameInput = document.getElementById('item-name');
+            const itemPriceInput = document.getElementById('item-price');
+            const currencySelect = document.getElementById('currency-select');
+            const addItemBtn = document.getElementById('add-item-btn');
+            const groceryListUL = document.getElementById('grocery-list');
+            const totalCostStrong = document.getElementById('total-cost');
+            const shareListBtn = document.getElementById('share-list-btn');
+            
+            const alertPopup = document.getElementById('alert-popup');
+            const alertMessage = document.getElementById('alert-message');
+
+            const LS_ITEMS_KEY = 'groceryListApp_items';
+            const LS_CURRENCY_KEY = 'groceryListApp_currency';
+
+            let items = JSON.parse(localStorage.getItem(LS_ITEMS_KEY)) || [];
+            let selectedCurrency = localStorage.getItem(LS_CURRENCY_KEY) || 'USD';
+
+            const currencySymbols = {
+                USD: '$',
+                INR: '₹',
+                AED: 'د.إ', // Dirham symbol
+                EUR: '€',
+                GBP: '£'
+            };
+            
+            // --- Utility Functions ---
+            function showAlert(message, type = 'info', duration = 3000) {
+                alertMessage.textContent = message;
+                alertPopup.className = 'alert-popup'; // Reset classes
+                alertPopup.classList.add(type);
+                alertPopup.classList.add('show');
+                setTimeout(() => {
+                    alertPopup.classList.remove('show');
+                }, duration);
+            }
+
+            function generateId() {
+                return '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            function getCurrencySymbol(currencyCode) {
+                return currencySymbols[currencyCode] || currencyCode; // Fallback to code if symbol not found
+            }
+
+            // --- Core Logic ---
+            function saveItems() {
+                localStorage.setItem(LS_ITEMS_KEY, JSON.stringify(items));
+            }
+            
+            function saveCurrency() {
+                localStorage.setItem(LS_CURRENCY_KEY, selectedCurrency);
+            }
+
+            function calculateTotalCost() {
+                const currentSymbol = getCurrencySymbol(selectedCurrency);
+                const total = items.reduce((sum, item) => {
+                    // Only sum items that are not checked and have a valid price
+                    if (!item.checked && item.price !== null && !isNaN(parseFloat(item.price))) {
+                        return sum + parseFloat(item.price);
+                    }
+                    return sum;
+                }, 0);
+                totalCostStrong.textContent = `${currentSymbol}${total.toFixed(2)}`;
+            }
+
+            function renderItems() {
+                groceryListUL.innerHTML = ''; // Clear existing items
+                if (items.length === 0) {
+                    const emptyLi = document.createElement('li');
+                    emptyLi.style.backgroundColor = 'transparent';
+                    emptyLi.style.border = 'none';
+                    emptyLi.style.textAlign = 'center';
+                    emptyLi.style.color = 'var(--text-color-secondary)';
+                    emptyLi.textContent = 'Your grocery list is empty. Add some items!';
+                    groceryListUL.appendChild(emptyLi);
+                    calculateTotalCost(); // Update total even if list is empty
+                    return;
+                }
+
+                items.forEach((item, index) => {
+                    const li = document.createElement('li');
+                    li.dataset.id = item.id;
+                    li.style.setProperty('--animation-delay', `${index * 50}ms`); // For potential staggered animation
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = item.checked;
+                    checkbox.addEventListener('change', () => toggleItemChecked(item.id));
+
+                    const itemDetailsDiv = document.createElement('div');
+                    itemDetailsDiv.className = 'item-details';
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'item-name';
+                    nameSpan.textContent = item.name;
+
+                    const priceSpan = document.createElement('span');
+                    priceSpan.className = 'item-price';
+                    const itemCurrencySymbol = getCurrencySymbol(item.currencyAtEntry || selectedCurrency); // Use item's original currency if available
+                    priceSpan.textContent = item.price !== null ? `${itemCurrencySymbol}${parseFloat(item.price).toFixed(2)}` : '-';
+
+
+                    itemDetailsDiv.appendChild(nameSpan);
+                    itemDetailsDiv.appendChild(priceSpan);
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'remove-item';
+                    removeBtn.innerHTML = '×'; // Multiplication sign as X
+                    removeBtn.title = 'Remove item';
+                    removeBtn.addEventListener('click', () => removeItem(item.id, li));
+                    
+                    if (item.checked) {
+                        li.classList.add('checked');
+                    }
+
+                    li.appendChild(checkbox);
+                    li.appendChild(itemDetailsDiv);
+                    li.appendChild(removeBtn);
+                    groceryListUL.appendChild(li);
+                });
+                calculateTotalCost();
+            }
+
+            function addItem() {
+                const name = itemNameInput.value.trim();
+                const priceStr = itemPriceInput.value.trim();
+                let price = null;
+
+                if (!name) {
+                    showAlert('Please enter an item name.', 'error');
+                    itemNameInput.focus();
+                    return;
+                }
+
+                if (priceStr !== "") {
+                    price = parseFloat(priceStr);
+                    if (isNaN(price) || price < 0) {
+                        showAlert('Please enter a valid positive price or leave it blank.', 'error');
+                        itemPriceInput.focus();
+                        return;
+                    }
+                    price = price.toFixed(2); // Store price as a string with 2 decimal places
+                }
+                
+                const newItem = {
+                    id: generateId(),
+                    name: name,
+                    price: price,
+                    currencyAtEntry: selectedCurrency, // Store currency at time of entry
+                    checked: false
+                };
+
+                items.push(newItem);
+                saveItems();
+                
+                // Animate the new item
+                const liElements = groceryListUL.getElementsByTagName("li");
+                if(items.length === 1 && liElements.length > 0 && liElements[0].textContent.includes("empty")){
+                    renderItems(); // Full render if it was the empty message
+                } else {
+                    // Efficiently append and animate if not empty
+                    const li = document.createElement('li');
+                    li.dataset.id = newItem.id;
+                    // ... (build the li structure as in renderItems for the new item)
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = newItem.checked;
+                    checkbox.addEventListener('change', () => toggleItemChecked(newItem.id));
+
+                    const itemDetailsDiv = document.createElement('div');
+                    itemDetailsDiv.className = 'item-details';
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'item-name';
+                    nameSpan.textContent = newItem.name;
+
+                    const priceSpan = document.createElement('span');
+                    priceSpan.className = 'item-price';
+                    const itemCurrencySymbol = getCurrencySymbol(newItem.currencyAtEntry);
+                    priceSpan.textContent = newItem.price !== null ? `${itemCurrencySymbol}${parseFloat(newItem.price).toFixed(2)}` : '-';
+
+                    itemDetailsDiv.appendChild(nameSpan);
+                    itemDetailsDiv.appendChild(priceSpan);
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'remove-item';
+                    removeBtn.innerHTML = '×';
+                    removeBtn.title = 'Remove item';
+                    removeBtn.addEventListener('click', () => removeItem(newItem.id, li));
+                    
+                    li.appendChild(checkbox);
+                    li.appendChild(itemDetailsDiv);
+                    li.appendChild(removeBtn);
+                    
+                    groceryListUL.appendChild(li); // Add to DOM
+                    li.classList.add('new-item-animation'); // Trigger entry animation
+                    setTimeout(() => li.classList.remove('new-item-animation'), 300); // Clean up class
+                }
+
+
+                calculateTotalCost();
+                itemNameInput.value = '';
+                itemPriceInput.value = '';
+                itemNameInput.focus();
+                showAlert('Item added!', 'success');
+            }
+
+            function removeItem(id, listItemElement) {
+                listItemElement.classList.add('removing'); // Add class for animation
+                
+                // Wait for animation to finish before actually removing from array and DOM
+                setTimeout(() => {
+                    items = items.filter(item => item.id !== id);
+                    saveItems();
+                    renderItems(); // Re-render to ensure list is clean after removal
+                    showAlert('Item removed.', 'info');
+                }, 300); // Match animation duration
+            }
+
+            function toggleItemChecked(id) {
+                const itemIndex = items.findIndex(item => item.id === id);
+                if (itemIndex > -1) {
+                    items[itemIndex].checked = !items[itemIndex].checked;
+                    saveItems();
+                    // Visually update just this item and total for better performance
+                    const listItem = groceryListUL.querySelector(`li[data-id="${id}"]`);
+                    if (listItem) {
+                        if (items[itemIndex].checked) {
+                            listItem.classList.add('checked');
+                        } else {
+                            listItem.classList.remove('checked');
+                        }
+                    }
+                    calculateTotalCost();
+                }
+            }
+            
+            function updateCurrency() {
+                selectedCurrency = currencySelect.value;
+                saveCurrency();
+                // Re-render prices with new symbol (values don't change)
+                const listItems = groceryListUL.querySelectorAll('li .item-price');
+                const currentSymbol = getCurrencySymbol(selectedCurrency);
+                
+                listItems.forEach((priceSpan, index) => {
+                    if (items[index] && items[index].price !== null) {
+                        // Update display symbol based on global selectedCurrency
+                        // The item.currencyAtEntry is for potential future conversion logic
+                        priceSpan.textContent = `${currentSymbol}${parseFloat(items[index].price).toFixed(2)}`;
+                    } else if (items[index]) { // Handle items with no price
+                        priceSpan.textContent = '-';
+                    }
+                });
+                calculateTotalCost(); // Recalculate total, which also uses new symbol
+                showAlert(`Currency changed to ${selectedCurrency}`, 'info');
+            }
+
+
+            function shareList() {
+                if (items.length === 0) {
+                    showAlert('List is empty, nothing to share.', 'warning');
+                    return;
+                }
+                let shareText = "My Grocery List:\n";
+                const displaySymbol = getCurrencySymbol(selectedCurrency);
+
+                items.forEach(item => {
+                    shareText += `- ${item.checked ? '[x]' : '[ ]'} ${item.name}`;
+                    if (item.price !== null) {
+                        // For sharing, use the currency symbol relevant at time of entry if available,
+                        // otherwise use the currently selected display currency symbol.
+                        const itemSymbolForShare = getCurrencySymbol(item.currencyAtEntry || selectedCurrency);
+                        shareText += ` (${itemSymbolForShare}${parseFloat(item.price).toFixed(2)})`;
+                    }
+                    shareText += "\n";
+                });
+                
+                // Ensure total cost is calculated with current display currency
+                const total = items.reduce((sum, item) => {
+                    return item.checked ? sum : sum + (parseFloat(item.price) || 0);
+                }, 0);
+                shareText += `\nTotal (unchecked items): ${displaySymbol}${total.toFixed(2)}`;
+
+                // Try Web Share API first
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'My Grocery List',
+                        text: shareText,
+                    })
+                    .then(() => showAlert('List shared successfully!', 'success'))
+                    .catch((error) => {
+                        if (error.name !== 'AbortError') { // User didn't cancel
+                           console.error('Error sharing:', error);
+                           showAlert('Could not share. List copied to clipboard instead!', 'info');
+                           copyToClipboard(shareText);
+                        }
+                    });
+                } else {
+                    // Fallback to clipboard
+                    copyToClipboard(shareText);
+                }
+            }
+
+            function copyToClipboard(text) {
+                 navigator.clipboard.writeText(text).then(() => {
+                    showAlert('List copied to clipboard!', 'success');
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                    showAlert('Failed to copy list to clipboard. Try manual copy.', 'error');
+                });
+            }
+
+
+            // --- Event Listeners ---
+            addItemBtn.addEventListener('click', addItem);
+            itemNameInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    itemPriceInput.focus(); // Move to price input
+                }
+            });
+            itemPriceInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addItemBtn.click(); // Add item
+                }
+            });
+            currencySelect.addEventListener('change', updateCurrency);
+            shareListBtn.addEventListener('click', shareList);
+
+
+            // --- Initial Load ---
+            function init() {
+                currencySelect.value = selectedCurrency; // Set dropdown to stored currency
+                renderItems();
+            }
+
+            init();
+        });
+    </script>
+</body>
+</html>
